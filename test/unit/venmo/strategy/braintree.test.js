@@ -40,7 +40,12 @@ describe('BraintreeStrategy', function () {
       this.venmo.on('error', this.errorSpy);
     });
 
-    ['VENMO_CANCELED', 'VENMO_APP_CANCELED', 'VENMO_DESKTOP_CANCELED'].forEach(code => {
+    [
+      'VENMO_CANCELED',
+      'VENMO_APP_CANCELED',
+      'VENMO_DESKTOP_CANCELED',
+      'VENMO_CUSTOMER_CANCELED',
+    ].forEach(code => {
       it(`emits only a cancel event when the error code is ${code}`, function (done) {
         this.sandbox.stub(this.venmo.strategy.venmo, 'tokenize').rejects({ code });
         this.venmo.start();
