@@ -697,6 +697,21 @@ describe('Recurly.Pricing.Subscription', function () {
         });
     });
 
+    it('ignores a fixed coupon in an unsupported currency', function () {
+      return this.pricing
+        .plan('multiple-currencies')
+        .currency('USD')
+        .coupon('coop')
+        .currency('EUR')
+        .reprice()
+        .then(price => {
+          assert.strictEqual(price.now.discount, '0.00');
+          assert.strictEqual(price.next.discount, '0.00');
+          assert.strictEqual(price.now.total, '21.99');
+          assert.strictEqual(price.next.total, '19.99');
+        });
+    });
+
     it('rounds a half-cent rate discount up to the nearest cent, matching the API', function (done) {
       this.pricing
         .plan('pct-tie-plan', { quantity: 1 })
