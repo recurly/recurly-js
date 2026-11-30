@@ -113,15 +113,16 @@ describe('Google Pay BNPL guard', function () {
     const emitter = this.recurly.GooglePay(this.googlePayOpts);
 
     emitter.on('ready', button => {
-      // Ensure we don’t emit a token
+      const errorCodes = [];
+      emitter.on('error', err => errorCodes.push(err.code));
       emitter.on('token', () => done(new Error('expected to not emit a token event')));
-      // Expect BNPL error and no tokenization call
-      emitter.once('error', (err) => assertDone(done, () => {
-        assert.ok(err);
-        assert.equal(err.code, 'google-pay-bnpl-not-supported');
-        assert.equal(this.recurly.request.post.called, false, 'should not call /google_pay/token');
-      }));
-      nextTick(() => button.click());
+
+      nextTick(() => {
+        button.click().then(() => assertDone(done, () => {
+          assert.deepEqual(errorCodes, ['google-pay-bnpl-not-supported']);
+          assert.equal(this.recurly.request.post.called, false, 'should not call /google_pay/token');
+        }), done);
+      });
     });
   });
 
