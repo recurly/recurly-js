@@ -264,6 +264,18 @@ describe('CheckoutPricing', function () {
       });
     });
 
+    it('coerces quantity to an integer when updating an adjustment by id', function () {
+      const id = 'adjustment-0';
+      return this.pricing
+        .adjustment({ id, amount: 7 })
+        .adjustment({ id, quantity: 3.77 })
+        .reprice()
+        .then(price => {
+          assert.strictEqual(this.pricing.items.adjustments[0].quantity, 3);
+          assert.equal(price.now.adjustments, 21);
+        });
+    });
+
     it('coerces taxExempt to a boolean', function (done) {
       const examples = [['1', true], ['true', true], [true, true], ['', false], [false, false]];
       const part = after(examples.length, done);
