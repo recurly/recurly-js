@@ -164,5 +164,14 @@ export default function subscriptionPricing () {
       pricing.taxes[0].region;
       // $ExpectType string
       pricing.taxes[0].tax_type;
-    });
+    })
+    .attach('#my-pricing-form');
+
+  checkoutPricing
+    .currency('USD')
+    .then(() => 42)
+    .done(pricing => {
+      pricing.now.total;
+    })
+    .attach('#my-pricing-form');
 }

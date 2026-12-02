@@ -106,5 +106,14 @@ export default function subscriptionPricing () {
         // $ExpectType string
         pricing.taxes[0].tax_type;
       }
-    });
+    })
+    .attach('#my-pricing-form');
+
+  window.recurly.Pricing.Subscription()
+    .currency('USD')
+    .then(() => 42)
+    .done(pricing => {
+      pricing.now.total;
+    })
+    .attach('#my-pricing-form');
 }

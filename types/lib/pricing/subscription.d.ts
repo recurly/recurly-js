@@ -75,6 +75,6 @@ export interface SubscriptionPricingInstance
 
 export interface SubscriptionPricingPromise
   extends SubscriptionPricingInstance,
-    PricingPromise<SubscriptionPricingState, SubscriptionPricingMethods> {}
+    PricingPromise<SubscriptionPricingState, SubscriptionPricingMethods, SubscriptionPricingInstance, SubscriptionPricingState> {}
 
 export type SubscriptionPricing = () => SubscriptionPricingInstance;
