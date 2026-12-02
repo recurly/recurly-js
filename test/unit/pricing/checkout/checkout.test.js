@@ -1882,6 +1882,55 @@ describe('CheckoutPricing', function () {
           });
         });
 
+        describe('given a mix of taxable and tax exempt adjustments and a percentage discount', () => {
+          beforeEach(function () {
+            this.pricing = this.recurly.Pricing.Checkout();
+            return this.pricing
+              .address({ country: 'US', postalCode: '94110' })
+              .adjustment({ amount: 100, taxExempt: true })
+              .adjustment({ amount: 100, taxExempt: false })
+              .coupon('coop-pct-50')
+              .reprice();
+          });
+
+          it('only deducts the discount on taxable items from the taxes', function (done) {
+            this.pricing
+              .reprice()
+              .then(price => {
+                assert.equal(price.now.discount, 100);
+                assert.equal(price.now.taxes, 4.38); // 8.75% of (100 - 50) taxable
+                done();
+              })
+              .done();
+          });
+        });
+
+        describe('given a single use discount spent on tax exempt items before a free trial ends', () => {
+          beforeEach(function (done) {
+            subscriptionPricingFactory('free-trial-no-setup', this.recurly, sub => {
+              this.pricing = this.recurly.Pricing.Checkout();
+              this.pricing
+                .address({ country: 'US', postalCode: '94110' })
+                .subscription(sub)
+                .adjustment({ amount: 100, taxExempt: true })
+                .coupon('coop-pct-all-single')
+                .done(() => done());
+            });
+          });
+
+          it('does not deduct the discount from the next taxes', function (done) {
+            this.pricing
+              .reprice()
+              .then(price => {
+                assert(price.next.subtotal > 0);
+                assert.equal(price.next.discount, 0);
+                assert.equal(price.next.taxes, Number((price.next.subtotal * 0.0875).toFixed(2)));
+                done();
+              })
+              .done();
+          });
+        });
+
         describe('given VAT numbers on address and tax info', () => {
           it('takes the VAT number from the tax info', function (done) {
             const { pricing, recurly, sandbox, subscriptionPricingExample } = this;
