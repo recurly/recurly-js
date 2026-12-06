@@ -331,6 +331,22 @@ describe('Recurly.Pricing.Subscription', function () {
         });
       });
 
+      describe('when an addon quantity is updated to zero and other addons follow it', () => {
+        it('removes only that addon', function (done) {
+          this.pricing
+            .plan('basic', { quantity: 1 })
+            .addon('snarf', { quantity: 1 })
+            .addon('sub-cent-addon', { quantity: 1 })
+            .addon('sub-cent-decimal-addon', { quantity: 1 })
+            .addon('snarf', { quantity: 0 })
+            .done(() => {
+              const codes = this.pricing.items.addons.map(addon => addon.code);
+              assert.deepEqual(codes, ['sub-cent-addon', 'sub-cent-decimal-addon']);
+              done();
+            });
+        });
+      });
+
       describe('when the plan quantity is zero', () => {
         it('calculates to zero', function (done) {
           this.pricing
