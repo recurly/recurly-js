@@ -1,5 +1,42 @@
 # Changelog
 
+## [v4.46.0](https://github.com/recurly/recurly-js/tree/v4.46.0) (2026-12-07)
+
+[Full Changelog](https://github.com/recurly/recurly-js/compare/v4.45.4...v4.46.0)
+
+
+**Merged Pull Requests**
+
+- Fix pricing instance return types for done() [#1031](https://github.com/recurly/recurly-js/pull/1031) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(pricing): normalize quantity when editing checkout adjustments [#1030](https://github.com/recurly/recurly-js/pull/1030) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(pricing): exclude tax exempt items from the discount used for estimated taxes [#1029](https://github.com/recurly/recurly-js/pull/1029) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(pricing): handle fixed coupons in unsupported currencies [#1028](https://github.com/recurly/recurly-js/pull/1028) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(google-pay): emit the unsupported BNPL error once [#1027](https://github.com/recurly/recurly-js/pull/1027) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(paypal): do not emit an error when the customer cancels PayPal Express [#1026](https://github.com/recurly/recurly-js/pull/1026) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(venmo): only emit cancel when Braintree reports a canceled flow [#1025](https://github.com/recurly/recurly-js/pull/1025) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(alternative-payment-methods): emit errors from the gateway handleAction [#1024](https://github.com/recurly/recurly-js/pull/1024) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(3ds): settle Stripe 3DS when an already-processed intent has not succeeded [#1023](https://github.com/recurly/recurly-js/pull/1023) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(3ds): don't mark Braintree strategy ready when libraries fail to load [#1022](https://github.com/recurly/recurly-js/pull/1022) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(google-pay): stop Braintree flow after init error [#1021](https://github.com/recurly/recurly-js/pull/1021) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(paypal): fall back when Braintree scripts fail to load [#1020](https://github.com/recurly/recurly-js/pull/1020) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(venmo): fail with venmo-load-error when Braintree modules fail to load [#1019](https://github.com/recurly/recurly-js/pull/1019) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(types): resolve pricing promises with the price object, not { price } [#1018](https://github.com/recurly/recurly-js/pull/1018) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(token): yield risk preflight failures to the token callback [#1017](https://github.com/recurly/recurly-js/pull/1017) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix: complete 3DS tokens when device-data collection is skipped [#1016](https://github.com/recurly/recurly-js/pull/1016) ([arzitney](https://github.com/arzitney))
+- fix(paypal): return Buttons render promise in Complete strategy [#1015](https://github.com/recurly/recurly-js/pull/1015) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(paypal): return billing token approval promise [#1014](https://github.com/recurly/recurly-js/pull/1014) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(google-pay): isolate shared payment callbacks [#1013](https://github.com/recurly/recurly-js/pull/1013) ([pcbeingused33](https://github.com/pcbeingused33))
+- fix(apple-pay): ignore callbacks from canceled sessions [#1012](https://github.com/recurly/recurly-js/pull/1012) ([pcbeingused33](https://github.com/pcbeingused33))
+- BrowserStack W3C migration [#1011](https://github.com/recurly/recurly-js/pull/1011) ([chrissrogers](https://github.com/chrissrogers))
+
+**Closed Issues**
+
+- Apple Pay: complete* calls after the sheet is cancelled throw InvalidAccessError and surface as an 'error' event after 'cancel' [#999](https://github.com/recurly/recurly-js/issues/999)
+- Single use coupon will not show correct discount for plans with free trial. [#975](https://github.com/recurly/recurly-js/issues/975)
+- SubscriptionPricingMethods promises return a differing type than defined (SubscriptionPricingState) in TypeScript Definition [#955](https://github.com/recurly/recurly-js/issues/955)
+- recurly.token does not reject with error, when there are no internet connection [#916](https://github.com/recurly/recurly-js/issues/916)
+
+
 ## [v4.45.4](https://github.com/recurly/recurly-js/tree/v4.45.4) (2026-11-05)
 
 [Full Changelog](https://github.com/recurly/recurly-js/compare/v4.45.3...v4.45.4)
