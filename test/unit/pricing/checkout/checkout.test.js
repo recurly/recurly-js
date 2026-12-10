@@ -344,6 +344,20 @@ describe('CheckoutPricing', function () {
       });
     });
 
+    it('treats a negative quantity as zero', function (done) {
+      this.pricing
+        .adjustment({ amount: 100 })
+        .adjustment({ id: 'adjustment-1', amount: 7, quantity: -2 })
+        .adjustment({ id: 'adjustment-2', amount: 7, quantity: 2 })
+        .adjustment({ id: 'adjustment-2', quantity: '-2' })
+        .done(price => {
+          assert.strictEqual(this.pricing.items.adjustments[1].quantity, 0);
+          assert.strictEqual(this.pricing.items.adjustments[2].quantity, 0);
+          assert.equal(price.now.subtotal, '100.00');
+          done();
+        });
+    });
+
     describe('updating an existing adjustment', () => {
       beforeEach(function () {
         this.adjustmentExampleOne = { amount: 20, id: 'adjustment-0' };
