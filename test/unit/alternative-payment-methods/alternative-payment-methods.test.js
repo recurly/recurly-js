@@ -103,6 +103,166 @@ describe('Recurly.AlternativePaymentMethods', () => {
       });
     });
 
+    context('when no checkoutSessionToken option is given', () => {
+      it('does not fetch a checkout session token', done => {
+        sandbox.stub(recurly.request, 'get').resolves({ });
+        paymentMethods = recurly.AlternativePaymentMethods(params);
+        paymentMethods.start()
+          .finally(() => assertDone(done, () => {
+            const tokenFetches = recurly.request.get.getCalls()
+              .filter(call => call.args[0].route.startsWith('/tokens/'));
+            assert.equal(tokenFetches.length, 0);
+          }));
+      });
+    });
+
+    describe('when a checkoutSessionToken option is given', () => {
+      let sessionToken;
+
+      const stubWebComponentSetup = () => {
+        sandbox.stub(dom, 'loadScript').resolves({});
+        sandbox.stub(dom, 'loadStyle').resolves({});
+        const webComponent = { handleAction: sandbox.stub().resolves({}) };
+        const dropIn = { mount: sandbox.stub().returns(webComponent) };
+        const checkout = { create: sandbox.stub().returns(dropIn) };
+        window.AdyenCheckout = sandbox.stub().resolves(checkout);
+      };
+
+      beforeEach(() => {
+        params.checkoutSessionToken = 'checkout-session-token';
+        sessionToken = {
+          type: 'checkout_session',
+          paymentMethods: [
+            {
+              type: 'ideal',
+              gateways: [
+                {
+                  code: 'test-adyen-code',
+                  type: 'adyen',
+                  credentials: { clientKey: 'session-client-key' },
+                },
+              ],
+            },
+          ],
+        };
+        sandbox.stub(recurly.request, 'get').callsFake(({ route }) => {
+          if (route === '/tokens/checkout-session-token') return Promise.resolve(sessionToken);
+          return Promise.resolve({ gatewayType: 'adyen', paymentMethodData: 'payment-method-data' });
+        });
+      });
+
+      afterEach(() => {
+        delete window.AdyenCheckout;
+      });
+
+      it('fetches the checkout session token', done => {
+        paymentMethods = recurly.AlternativePaymentMethods(params);
+        paymentMethods.start()
+          .finally(() => assertDone(done, () => {
+            assert.equal(recurly.request.get.getCall(0).args[0].route, '/tokens/checkout-session-token');
+          }));
+      });
+
+      context('when the session token carries adyen credentials', () => {
+        context('and adyen.publicKey is set', () => {
+          beforeEach(stubWebComponentSetup);
+
+          it('initializes the dropin with the session token clientKey', done => {
+            paymentMethods = recurly.AlternativePaymentMethods(params);
+            paymentMethods.start()
+              .finally(() => assertDone(done, () => {
+                assert.equal(window.AdyenCheckout.getCall(0).args[0].clientKey, 'session-client-key');
+              }));
+          });
+        });
+
+        context('and adyen.publicKey is not set', () => {
+          beforeEach(() => {
+            delete params.adyen.publicKey;
+            stubWebComponentSetup();
+          });
+
+          it('does not emit a config error', done => {
+            paymentMethods = recurly.AlternativePaymentMethods(params);
+            paymentMethods.on('error', err => done(new Error(`unexpected error: ${err}`)));
+            paymentMethods.start().finally(done);
+          });
+
+          it('initializes the dropin with the session token clientKey', done => {
+            paymentMethods = recurly.AlternativePaymentMethods(params);
+            paymentMethods.start()
+              .finally(() => assertDone(done, () => {
+                assert.equal(window.AdyenCheckout.getCall(0).args[0].clientKey, 'session-client-key');
+              }));
+          });
+        });
+      });
+
+      context('when the session token does not carry adyen credentials', () => {
+        beforeEach(() => {
+          sessionToken = { type: 'checkout_session', paymentMethods: [] };
+        });
+
+        context('and adyen.publicKey is set', () => {
+          beforeEach(stubWebComponentSetup);
+
+          it('falls back to adyen.publicKey', done => {
+            paymentMethods = recurly.AlternativePaymentMethods(params);
+            paymentMethods.start()
+              .finally(() => assertDone(done, () => {
+                assert.equal(window.AdyenCheckout.getCall(0).args[0].clientKey, '123');
+              }));
+          });
+        });
+
+        context('and adyen.publicKey is not set', () => {
+          beforeEach(() => {
+            delete params.adyen.publicKey;
+          });
+
+          it('emits a config error', done => {
+            paymentMethods = recurly.AlternativePaymentMethods(params);
+            paymentMethods.on('error', err => assertDone(done, () => {
+              const missingField = 'adyen.publicKey';
+              assert.ok(err);
+              assert.equal(err.code, 'payment-methods-config-missing');
+              assert.equal(err.message, `Missing Payment Method configuration option: '${missingField}'`);
+            }));
+            paymentMethods.start();
+          });
+
+          it('does not make a request to /payment_methods/list', done => {
+            paymentMethods = recurly.AlternativePaymentMethods(params);
+            paymentMethods.start()
+              .finally(() => assertDone(done, () => {
+                const listRequests = recurly.request.get.getCalls()
+                  .filter(call => call.args[0].route === '/payment_methods/list');
+                assert.equal(listRequests.length, 0);
+              }));
+          });
+        });
+      });
+
+      context('when the checkout session token cannot be fetched', () => {
+        beforeEach(() => {
+          recurly.request.get.callsFake(({ route }) => {
+            if (route === '/tokens/checkout-session-token') {
+              return Promise.reject(new Error('token-fetch-error'));
+            }
+            return Promise.resolve({ gatewayType: 'adyen', paymentMethodData: 'payment-method-data' });
+          });
+        });
+
+        it('emits an error', done => {
+          paymentMethods = recurly.AlternativePaymentMethods(params);
+          paymentMethods.on('error', err => assertDone(done, () => {
+            assert.equal(err.toString(), 'Error: token-fetch-error');
+          }));
+          paymentMethods.start();
+        });
+      });
+    });
+
     describe('destroy', () => {
       it('removes the web component', done => {
         sandbox.stub(recurly.request, 'get').rejects(new Error('not-found'));
